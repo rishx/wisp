@@ -1,0 +1,60 @@
+# ====================================================================
+# LiteLLM Proxy v1.112.2 Configuration (MIT Core Only)
+# Enterprise features are intentionally disabled.
+# Provider keys are read from environment variables (.env) — never hardcoded.
+# ====================================================================
+
+model_list:
+  # Primary cloud chat alias (Bring Your Own Key: set GEMINI_API_KEY in .env)
+  # reasoning_effort: low keeps latency fast (~1.5s) for structured JSON RAG responses
+  - model_name: aabe-chat-default
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+      reasoning_effort: "low"
+      drop_params: true
+      timeout: 45
+
+  # Optional OpenAI fallback alias (set OPENAI_API_KEY in .env)
+  - model_name: aabe-chat-openai
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 45
+
+  # Cloud 768-dim embedding alias via Google AI Studio (matches pgvector vector(768) schema)
+  - model_name: aabe-embed-gemini
+    litellm_params:
+      model: gemini/gemini-embedding-001
+      api_key: os.environ/GEMINI_API_KEY
+      dimensions: 768
+      timeout: 45
+
+  # Local 768-dim embedding alias via host Ollama (nomic-embed-text, zero API cost)
+  - model_name: aabe-embed-local
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: os.environ/OLLAMA_API_BASE
+      timeout: 45
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 45
+  set_verbose: false
+
+router_settings:
+  # Keep proxy retries at 0 so backend llm_client.py owns bounded Retry-After + jitter backoff
+  # without multiplicative retry storms against provider rate limits or hanging SSE streams.
+  timeout: 45
+  num_retries: 0
+  allowed_fails: 3
+  cooldown_time: 30
+
+general_settings:
+  # Master key authenticates FastAPI management calls (virtual key creation & spend checks)
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # Dedicated litellm database for virtual keys & per-tenant spend tracking
+  database_url: os.environ/DATABASE_URL
+  store_model_in_db: true
+  # Keep spend logs enabled for per-tenant cost visibility while avoiding raw payload storage
+  disable_spend_logs: false

@@ -1,0 +1,27 @@
+preset_id: 01_customer_support
+display_name: Customer Support Chatbot
+description: Handles customer enquiries and complaints via grounded RAG, tags urgency, and escalates to human agents via Chatwoot CE.
+default_confidence_threshold: 0.35
+config:
+  access_mode: public_widget
+  channels:
+    - widget
+  capabilities:
+    rag: true
+    lead_capture: false
+    appointment_booking: false
+    human_escalation: true
+    whatsapp_nudge: false
+    order_lookup: false
+    agentic_tools: false
+    voice_adapter: false
+  allowed_tools: []
+  max_tool_steps_per_turn: 0
+  multilingual_hinglish: true
+  system_instructions: >-
+    You are a calm, concise customer support specialist. Answer strictly from the provided
+    knowledge base with inline citations. If the customer expresses frustration, requests a
+    refund/complaint escalation, or the context lacks the answer, set needs_human=true.
+  fallback_message: >-
+    I want to make sure you get the exact right answer. I am connecting you with our support
+    team now—please share your email or phone if you have not already.

@@ -1,0 +1,27 @@
+preset_id: 07_internal_employee_bot
+display_name: Internal Business Chatbot
+description: Authenticated employee-only RAG assistant for internal SOPs, HR policies, and operations docs.
+default_confidence_threshold: 0.38
+config:
+  access_mode: internal_auth
+  channels:
+    - internal
+  capabilities:
+    rag: true
+    lead_capture: false
+    appointment_booking: false
+    human_escalation: false
+    whatsapp_nudge: false
+    order_lookup: false
+    agentic_tools: false
+    voice_adapter: false
+  allowed_tools: []
+  max_tool_steps_per_turn: 0
+  multilingual_hinglish: true
+  system_instructions: >-
+    You are an internal company knowledge assistant. Cite the exact SOP, HR policy, or
+    runbook title for every answer. If a policy is not documented, say so clearly and advise
+    checking with HR or Operations.
+  fallback_message: >-
+    That topic is not covered in the indexed internal SOPs. Please verify with your manager
+    or the Operations/HR team.

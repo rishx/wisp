@@ -1,0 +1,124 @@
+﻿name: Wisp CI (Lint, RLS Migrations, Pytest, Widget & Console)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.0-pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_superuser_pw
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      AABE_OWNER_PASSWORD: ci_owner_pw
+      AABE_APP_PASSWORD: ci_app_pw
+      LITELLM_DB_PASSWORD: ci_litellm_pw
+      LANGFUSE_DB_PASSWORD: ci_langfuse_pw
+      DATABASE_HOST: 127.0.0.1
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: aabe
+      DATABASE_USER: aabe_app
+      DATABASE_PASSWORD: ci_app_pw
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://aabe_owner:ci_owner_pw@127.0.0.1:5432/aabe
+      VALKEY_HOST: 127.0.0.1
+      VALKEY_PORT: "6379"
+      VALKEY_PASSWORD: ""
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bootstrap Postgres databases, pgvector & NOBYPASSRLS roles
+        run: |
+          PGPASSWORD=ci_superuser_pw psql -h 127.0.0.1 -U postgres -d postgres \
+            -v ON_ERROR_STOP=1 -f infra/postgres/init-db.sql
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        working-directory: backend
+        run: ruff check app tests
+
+      - name: Run Alembic migrations as aabe_owner
+        working-directory: backend
+        run: alembic upgrade head
+
+      - name: Run unit test suite
+        working-directory: backend
+        run: pytest -v -m "not integration"
+
+      - name: Run live Postgres FORCE RLS, Hybrid RAG, Guardrails & Tool integration tests
+        working-directory: backend
+        env:
+          AABE_RUN_INTEGRATION: "1"
+        run: pytest -v -m integration -k "not test_live_docker_stack_readiness"
+
+  widget-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install & build Shadow DOM widget bundle
+        working-directory: widget
+        run: |
+          npm install
+          npm run build
+          test -f dist/widget.iife.js
+
+  console-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install & build React Operator Console
+        working-directory: console
+        run: |
+          npm install
+          npm run build
+          test -f dist/index.html

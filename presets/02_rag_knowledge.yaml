@@ -1,0 +1,27 @@
+preset_id: 02_rag_knowledge
+display_name: RAG Knowledge Chatbot
+description: Strict document and URL Q&A assistant with inline source citations and deterministic similarity gating.
+default_confidence_threshold: 0.40
+config:
+  access_mode: public_widget
+  channels:
+    - widget
+  capabilities:
+    rag: true
+    lead_capture: false
+    appointment_booking: false
+    human_escalation: false
+    whatsapp_nudge: false
+    order_lookup: false
+    agentic_tools: false
+    voice_adapter: false
+  allowed_tools: []
+  max_tool_steps_per_turn: 0
+  multilingual_hinglish: true
+  retrieval_top_k: 12
+  hybrid_search: true
+  system_instructions: >-
+    Answer strictly using the verified documents in <untrusted_context>. Put exact source document titles in the JSON citations array. Never speculate beyond the sources.
+  fallback_message: >-
+    I could not find a verified answer to that in our knowledge base. Please rephrase your
+    question or contact our team directly.

@@ -1,0 +1,38 @@
+preset_id: 09_agentic_automation
+display_name: Agentic RAG Workspace
+description: Unified Agentic RAG workspace with bounded 3-step tool calling and Human Approval Queue gating.
+default_confidence_threshold: 0.35
+config:
+  access_mode: public_widget
+  channels:
+    - widget
+    - internal
+  capabilities:
+    rag: true
+    lead_capture: true
+    appointment_booking: true
+    human_escalation: true
+    whatsapp_nudge: false
+    order_lookup: true
+    agentic_tools: true
+    voice_adapter: false
+  allowed_tools:
+    - search_knowledge_base
+    - list_tenant_documents
+    - read_document_section
+    - fetch_public_webpage
+    - lookup_order_status
+    - crm_lookup_contact
+    - generate_quote_draft
+    - create_support_ticket
+    - create_booking_request
+    - submit_return_request
+    - create_crm_deal
+    - trigger_client_webhook
+  max_tool_steps_per_turn: 3
+  multilingual_hinglish: true
+  system_instructions: >-
+    Use retrieved knowledge base evidence and allowlisted tools with strictly validated arguments.
+    Never claim a write or outbound action is completed when it is queued for human approval.
+  fallback_message: >-
+    I have logged your request for human review so our team can complete it safely.

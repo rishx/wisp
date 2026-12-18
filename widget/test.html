@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Wisp Local Widget Test Page</title>
+    <style>
+      body { font-family: system-ui, sans-serif; padding: 40px; background: #f8fafc; color: #0f172a; }
+      code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>Wisp Shadow DOM Widget Test</h1>
+    <p>Replace <code>PASTE_WIDGET_TOKEN_HERE</code> below with the token from
+      <code>POST /api/v1/tenants/{id}/widget-token</code>, then open this page while FastAPI is running.</p>
+    <script
+      src="http://127.0.0.1:8000/static/widget.iife.js"
+      data-api-base="http://127.0.0.1:8000"
+      data-widget-token="PASTE_WIDGET_TOKEN_HERE"
+      defer
+    ></script>
+  </body>
+</html>

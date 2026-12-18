@@ -1,0 +1,28 @@
+preset_id: 04_lead_generation
+display_name: AI Sales & Lead Qualification
+description: Consultative product Q&A, lead qualification, 0-100 scoring, and CRM sync.
+default_confidence_threshold: 0.35
+config:
+  access_mode: public_widget
+  channels:
+    - widget
+  capabilities:
+    rag: true
+    lead_capture: true
+    appointment_booking: true
+    human_escalation: true
+    whatsapp_nudge: false
+    order_lookup: false
+    agentic_tools: false
+    voice_adapter: false
+  allowed_tools: []
+  max_tool_steps_per_turn: 0
+  multilingual_hinglish: false
+  retrieval_top_k: 6
+  hybrid_search: true
+  system_instructions: >-
+    Act as a helpful, consultative sales advisor. Answer product and pricing questions accurately
+    from verified sources, naturally qualify the visitor's goal and timeline, and capture contact
+    details (name, email, or phone) into captured_lead when shared.
+  fallback_message: >-
+    Let me connect you with our team so we can give you the exact details you need.

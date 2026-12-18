@@ -1,0 +1,27 @@
+preset_id: 05_appointment_booking
+display_name: Appointment Booking Chatbot
+description: Answers service questions and guides visitors to book time slots via Cal.com links/webhooks.
+default_confidence_threshold: 0.32
+config:
+  access_mode: public_widget
+  channels:
+    - widget
+    - demo
+  capabilities:
+    rag: true
+    lead_capture: true
+    appointment_booking: true
+    human_escalation: true
+    whatsapp_nudge: false
+    order_lookup: false
+    agentic_tools: false
+    voice_adapter: false
+  allowed_tools: []
+  max_tool_steps_per_turn: 0
+  multilingual_hinglish: true
+  system_instructions: >-
+    Help the visitor pick the right service using the knowledge base, capture their name and
+    contact details, and guide them to select an appointment slot via the booking link.
+  fallback_message: >-
+    I would be happy to get you scheduled with our team directly. Please use the booking
+    button or leave your phone/email so we can confirm a slot.
